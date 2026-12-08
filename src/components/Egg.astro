@@ -1,0 +1,70 @@
+---
+// Hidden rabbit: type "boondit" (outside a field), or tap the corner glyph 5 times in 3 s.
+// Nothing 3D loads until then; /egg/egg.js pulls three.js and the rig on demand.
+---
+
+<span class="egg-glyph" aria-hidden="true">⣿</span>
+
+<style>
+  .egg-glyph {
+    position: fixed;
+    right: 1px;
+    bottom: 0;
+    z-index: 2;
+    width: 15px;
+    height: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    line-height: 16px;
+    text-align: center;
+    color: rgba(153, 92, 214, 0.42);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const w = window;
+    if (!w.__egg) {
+      const egg = (w.__egg = { live: null, played: false, busy: false, buf: '', taps: [] });
+      egg.summon = async function () {
+        if (egg.live || egg.busy) return;
+        egg.busy = true;
+        egg.played = true;
+        try {
+          const m = await import('/egg/egg.js');
+          egg.live = await m.summon({ onGone: () => { egg.live = null; } });
+        } finally {
+          egg.busy = false;
+        }
+      };
+      document.addEventListener('keydown', (e) => {
+        const t = e.target;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (e.key.length !== 1) return;
+        egg.buf = (egg.buf + e.key.toLowerCase()).slice(-7);
+        if (egg.buf === 'boondit' && !egg.played) { egg.buf = ''; egg.summon(); }
+      });
+      document.addEventListener('astro:before-swap', () => egg.live?.dismiss(true));
+    }
+    function bind() {
+      const g = document.querySelector('.egg-glyph');
+      if (!g || g.dataset.bound) return;
+      g.dataset.bound = '1';
+      const egg = w.__egg;
+      g.addEventListener('pointerup', (e) => {
+        if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        if (egg.played) { egg.taps = []; egg.summon(); return; }
+        const now = performance.now();
+        egg.taps = egg.taps.filter((x) => now - x <= 3000);
+        egg.taps.push(now);
+        if (egg.taps.length >= 5) { egg.taps = []; egg.summon(); }
+      });
+    }
+    bind();
+    document.addEventListener('astro:page-load', bind);
+  })();
+</script>
