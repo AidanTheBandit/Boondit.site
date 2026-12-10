@@ -1,6 +1,6 @@
 # Boondit (Aidan)
 
-> Tools for hardware that shouldn't still work. i make-a the code.
+> i make-a the code.
 
 ## Who I am
 

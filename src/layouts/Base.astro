@@ -14,7 +14,7 @@ interface Props {
 
 const {
   title = 'Boondit',
-  desc = 'Tools for hardware that shouldn\'t still work.',
+  desc,
   path = Astro.url.pathname,
   foot = true,
 } = Astro.props;
@@ -33,9 +33,9 @@ const nav: [string, string, 'blog' | 'projects' | 'rabbit' | 'github'][] = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={desc} />
+    {desc && <meta name="description" content={desc} />}
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={desc} />
+    {desc && <meta property="og:description" content={desc} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Boondit" />
     <meta property="og:url" content={new URL(path, Astro.site)} />
