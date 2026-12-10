@@ -8,33 +8,36 @@ import Base from '../layouts/Base.astro';
     <div class="pass-col">
       <header class="pass-head">
         <h1>pass the <b>___</b> down</h1>
-        <span class="pass-meta">4.03s loop</span>
       </header>
 
       <div class="stage" id="pass-stage">
         <img id="pass-out" src="/pass/example.gif" alt="pass the advaith down, an example of the gif this makes" width="498" height="498" />
+        <canvas id="pass-live" width="498" height="498" aria-hidden="true"></canvas>
         <div class="veil" id="pass-veil">⠋ rendering</div>
         <div class="rule" id="pass-rule"></div>
       </div>
-      <p class="status" id="pass-status" role="status">example. put your own in below.</p>
+      <p class="status" id="pass-status" role="status"></p>
 
       <form id="pass-form" class="controls" novalidate autocomplete="off">
         <label class="f-name">name
-          <input id="pass-name" type="text" maxlength="40" placeholder="Rigney" required />
-        </label>
-        <label class="f-file">upload <span>8 MB</span>
-          <span class="file" id="pass-filebox"><span class="k">⠿</span><span id="pass-fname">png, jpg, gif, webp</span>
-            <input id="pass-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" /></span>
+          <input id="pass-name" type="text" maxlength="40" placeholder="Advaith" />
         </label>
         <label class="f-url">or image url
           <input id="pass-url" type="url" inputmode="url" placeholder="https://…/avatar.webp" />
+        </label>
+        <label class="f-file">image <span>8 MB</span>
+          <span class="file" id="pass-filebox"><span class="k">⠿</span><span class="fn" id="pass-fname">png, jpg, gif, webp</span>
+            <input id="pass-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" /></span>
+        </label>
+        <label class="f-fish">fish <span>8 MB</span>
+          <span class="file" id="pass-fishbox"><span class="k">⠿</span><span class="fn" id="pass-fishname">the tuna</span>
+            <input id="pass-fish" type="file" accept="image/png,image/jpeg,image/gif,image/webp" /></span>
         </label>
         <div class="f-act">
           <button class="go" id="pass-go" type="submit">make it</button>
           <a class="dl" id="pass-dl" href="/pass/example.gif" download="pass-the-advaith-down.gif">download</a>
         </div>
       </form>
-      <p class="note">renders in your browser. animated gif and webp stay animated. nothing is uploaded.</p>
     </div>
   </main>
 
@@ -42,25 +45,29 @@ import Base from '../layouts/Base.astro';
     #pass-braille { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
     .pass { z-index: 1; background: rgba(10, 10, 10, .6); }
     .pass-col {
-      --stage: min(100%, max(300px, calc(100vh - 372px)));
+      --stage: min(100%, max(300px, calc(100vh - 440px)));
+      min-width: 0;
       width: var(--stage); margin: 0 auto; padding: 22px 0 26px;
       display: flex; flex-direction: column; gap: 10px;
     }
     .pass-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .pass-head h1 { font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
     .pass-head h1 b { color: var(--pink); font-weight: 800; }
-    .pass-meta { font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 
     .stage { position: relative; width: 100%; aspect-ratio: 1 / 1; border: 1px solid var(--line); background: #0d0d0d; overflow: hidden; }
-    .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .stage canvas { visibility: hidden; }
+    .stage.live canvas { visibility: visible; }
     .stage .rule { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--pink), var(--purple)); transform: scaleX(0); transform-origin: left; }
     .stage .veil { position: absolute; inset: 0; display: none; place-items: center; font-family: var(--mono); font-size: 16px; letter-spacing: .06em; background: rgba(10, 10, 10, .72); }
     .stage.busy .veil { display: grid; }
 
-    .status { min-height: 20px; font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .status { height: 20px; line-height: 20px; font-family: var(--mono); font-size: 14px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .status.err { color: var(--pink); }
 
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; }
+    /* minmax(0, 1fr) + min-width 0: a long file name can't widen the grid */
+    .controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 10px; }
+    .controls > * { min-width: 0; }
     .controls label { display: block; font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
     .controls label > span:not(.file) { color: #4a4743; }
     .controls input[type=text], .controls input[type=url], .file {
@@ -72,28 +79,28 @@ import Base from '../layouts/Base.astro';
     .file { position: relative; gap: 8px; cursor: pointer; color: var(--dim); overflow: hidden; white-space: nowrap; }
     .file:focus-within { border-color: var(--pink); }
     .file .k { color: var(--purple); }
-    .file #pass-fname { overflow: hidden; text-overflow: ellipsis; }
+    .file .fn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-    .f-act { display: flex; gap: 10px; align-self: end; }
+    .f-act { grid-column: 1 / -1; display: flex; gap: 10px; }
     .go, .dl {
-      height: 40px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center;
+      height: 40px; flex: none; white-space: nowrap; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center;
       font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase;
       border: 1px solid; border-radius: 0; transition: background .2s, color .2s, transform .2s var(--ease);
     }
     /* solid pink everywhere: same at rest, on hover, and on touch */
-    .go { flex: 1; border-color: var(--pink); background: var(--pink); color: #0a0a0a; -webkit-appearance: none; appearance: none; }
+    .go { flex: 1 1 0; border-color: var(--pink); background: var(--pink); color: #0a0a0a; -webkit-appearance: none; appearance: none; }
     .go:hover { transform: translateY(-1px); }
     .go:disabled { opacity: .6; cursor: wait; transform: none; }
     .dl { border-color: var(--purple); color: var(--purple); background: rgba(153, 92, 214, .08); }
     .dl:hover { background: var(--purple); color: #0a0a0a; }
     .dl[aria-disabled=true] { pointer-events: none; opacity: .35; }
-    .note { font-family: var(--mono); font-size: 14px; color: var(--dim); line-height: 1.5; }
 
     @media (max-width: 900px) {
       .pass-col { --stage: 100%; padding: 16px 12px 22px; }
     }
     @media (max-width: 520px) {
-      .controls { grid-template-columns: 1fr; }
+      .controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; }
+      .f-name, .f-url { grid-column: 1 / -1; }
       .pass-head h1 { font-size: 20px; }
     }
   </style>
@@ -162,7 +169,10 @@ import Base from '../layouts/Base.astro';
   </script>
 
   <script>
-    import { render, fetchImage, MAX_BYTES } from '../lib/pass/render.js';
+    import { render, preview, fetchImage, MAX_BYTES } from '../lib/pass/render.js';
+
+    const DEFAULT_NAME = 'Advaith';
+    const DEFAULT_IMAGE = '/pass/example-avatar.webp';
 
     function wire() {
       const form = document.getElementById('pass-form') as HTMLFormElement | null;
@@ -171,46 +181,92 @@ import Base from '../layouts/Base.astro';
       const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
       const nameIn = $<HTMLInputElement>('pass-name'), urlIn = $<HTMLInputElement>('pass-url');
       const fileIn = $<HTMLInputElement>('pass-file'), fname = $('pass-fname');
+      const fishIn = $<HTMLInputElement>('pass-fish'), fishName = $('pass-fishname');
       const stage = $('pass-stage'), rule = $('pass-rule'), veil = $('pass-veil');
       const status = $('pass-status'), go = $<HTMLButtonElement>('pass-go');
       const out = $<HTMLImageElement>('pass-out'), dl = $<HTMLAnchorElement>('pass-dl');
-      const blank = 'png, jpg, gif, webp';
+      const live = $<HTMLCanvasElement>('pass-live');
+      const blank = 'png, jpg, gif, webp', tuna = 'the tuna';
       const say = (msg: string, err = false) => { status.textContent = msg; status.className = err ? 'status err' : 'status'; };
+      const tooBig = (f?: File) => !!f && f.size > MAX_BYTES;
 
+      let urlBlob: Blob | null = null, urlFor = '', defBlob: Promise<Blob> | null = null;
+      const defaultImage = () => (defBlob ??= fetch(DEFAULT_IMAGE).then((r) => r.blob()));
+      const nameNow = () => nameIn.value.split(/\s+/).filter(Boolean).join(' ').slice(0, 40) || DEFAULT_NAME;
+      async function avatarNow(): Promise<Blob> {
+        const url = urlIn.value.trim(), file = fileIn.files?.[0];
+        if (file) return file;
+        if (url) {
+          if (urlFor !== url || !urlBlob) { urlBlob = await fetchImage(url); urlFor = url; }
+          return urlBlob;
+        }
+        return defaultImage();
+      }
+      const fishNow = () => fishIn.files?.[0] || null;
+      const readErr = (err: any) => {
+        const m = String(err?.message || err);
+        return /decode|source image|InvalidState|EncodingError/i.test(m) ? 'could not read that image (png, jpg, gif or webp).' : m;
+      };
+
+      // live preview: one canvas frame, redrawn on every keystroke / pick
+      let seq = 0, busy = false;
+      async function refresh() {
+        if (busy) return;
+        const my = ++seq;
+        if (tooBig(fileIn.files?.[0]) || tooBig(fishNow() || undefined)) return say('image is over 8 MB.', true);
+        try {
+          const [av, fish] = [await avatarNow(), fishNow()];
+          if (my !== seq) return;
+          await preview(live, nameNow(), av, fish);
+          if (my !== seq) return;
+          stage.classList.add('live');
+          dl.setAttribute('aria-disabled', 'true');
+          if (status.classList.contains('err') || status.textContent) say('');
+        } catch (err) { if (my === seq) say(readErr(err), true); }
+      }
+
+      nameIn.addEventListener('input', refresh);
       fileIn.addEventListener('change', () => {
         const f = fileIn.files?.[0];
         fname.textContent = f ? f.name : blank;
         if (f) urlIn.value = '';
+        refresh();
+      });
+      fishIn.addEventListener('change', () => {
+        const f = fishIn.files?.[0];
+        fishName.textContent = f ? f.name : tuna;
+        refresh();
       });
       urlIn.addEventListener('input', () => { if (urlIn.value) { fileIn.value = ''; fname.textContent = blank; } });
+      urlIn.addEventListener('change', refresh);
 
       let lastUrl = '';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const name = nameIn.value.split(/\s+/).filter(Boolean).join(' ').slice(0, 40);
-        const url = urlIn.value.trim(), file = fileIn.files?.[0];
-        if (!name) return say('give it a name.', true);
-        if (!url && !file) return say('give it an image url or upload.', true);
-        if (file && file.size > MAX_BYTES) return say('image is over 8 MB.', true);
+        const name = nameNow(), file = fileIn.files?.[0], fish = fishNow();
+        if (tooBig(file) || tooBig(fish || undefined)) return say('image is over 8 MB.', true);
+        busy = true; seq++;
         go.disabled = true; stage.classList.add('busy'); rule.style.transform = 'scaleX(0)';
-        say(url ? 'fetching the image…' : 'rendering 121 frames…');
+        say(urlIn.value.trim() && !file ? 'fetching the image…' : '');
         try {
-          const src = url ? await fetchImage(url) : file!;
-          say('rendering 121 frames…');
-          const gif = await render(name, src, (p: number) => {
+          const src = await avatarNow();
+          say('');
+          const gif = await render(name, src, fish, (p: number) => {
             rule.style.transform = `scaleX(${p})`;
             veil.textContent = `⠋ rendering ${Math.round(p * 100)}%`;
           });
           if (lastUrl) URL.revokeObjectURL(lastUrl);
           lastUrl = URL.createObjectURL(gif);
           out.src = lastUrl; out.alt = `pass the ${name} down`;
-          dl.href = lastUrl;
+          await out.decode().catch(() => {});
+          stage.classList.remove('live');
+          dl.href = lastUrl; dl.removeAttribute('aria-disabled');
           dl.download = 'pass-the-' + (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x') + '-down.gif';
-          say(`pass the ${name} down. ${Math.round(gif.size / 1024)} KB, 121 frames, 4.03s loop.`);
+          say(`${Math.round(gif.size / 1024)} KB`);
         } catch (err: any) {
-          const m = String(err?.message || err);
-          say(/decode|source image|InvalidState|EncodingError/i.test(m) ? 'could not read that image (png, jpg, gif or webp).' : m, true);
+          say(readErr(err), true);
         } finally {
+          busy = false;
           go.disabled = false; stage.classList.remove('busy'); veil.textContent = '⠋ rendering';
         }
       });

@@ -71,7 +71,8 @@ async function loadAssets() {
   const p = bx.getImageData(290, 94, 1, 1).data;
   const col = `rgb(${p[0]},${p[1]},${p[2]})`;
   const prefix = crop(bg, [257, 96, 361, 131]); // "Pass the " ink, 104px
-  assets = { bg, col, prefix, orig: word('Spoingus') };
+  const q = bx.getImageData(480, 420, 1, 1).data;
+  assets = { bg, col, bgCol: `rgb(${q[0]},${q[1]},${q[2]})`, prefix, orig: word('Spoingus') };
   return assets;
 }
 
@@ -161,11 +162,12 @@ async function decodeFrames(blob) {
   return [{ c, ms: 0 }];
 }
 
-async function loadAvatar(blob) {
+// decode, trim to the visible pixels, fit inside a w x h box (thumbnail((720, 720)) first)
+async function loadSeq(blob, bw, bh) {
   let frames = await decodeFrames(blob);
   const delays = frames.map(({ ms }) => (ms ? (ms >= 20 ? ms : 100) : 100)); // browsers clamp tiny gif delays the same way
   frames = frames.map(({ c }) => {
-    const k = Math.min(1, 720 / Math.max(c.width, c.height)); // thumbnail((720, 720))
+    const k = Math.min(1, 720 / Math.max(c.width, c.height));
     return k < 1 ? resized(c, Math.max(1, pyRound(c.width * k)), Math.max(1, pyRound(c.height * k))) : c;
   });
   const boxes = frames.map(alphaBox).filter(Boolean);
@@ -177,10 +179,29 @@ async function loadAvatar(blob) {
     frames = frames.map((f) => crop(f, box));
   }
   const { width: w, height: h } = frames[0];
-  const k = BADGE / Math.max(w, h); // fit inside the original 178px badge
+  const k = Math.min(bw / w, bh / h);
   const size = [Math.max(1, pyRound(w * k)), Math.max(1, pyRound(h * k))];
-  return { av: frames.map((f) => resized(f, ...size)), delays };
+  const ends = [];
+  delays.reduce((s, d) => (ends.push(s + d), s + d), 0);
+  const last = ends[ends.length - 1];
+  return { av: frames.map((f) => resized(f, ...size)), ends, last, cycles: Math.max(1, pyRound(T.PERIOD / last)) };
 }
+const loadAvatar = (blob) => loadSeq(blob, BADGE, BADGE); // fit inside the original 178px badge
+
+// the fish: x 271-497, y 168-375 on a flat background, bleeding off the right edge
+const FISH = [258, 166, 498, 378];
+const loadFish = (blob) => loadSeq(blob, FISH[2] - FISH[0], FISH[3] - FISH[1]);
+function fishOut(im, col) {
+  const x = ctx2d(im);
+  x.fillStyle = col;
+  x.fillRect(FISH[0], FISH[1], FISH[2] - FISH[0], FISH[3] - FISH[1]);
+}
+function drawFish(x, f) {
+  x.drawImage(f, FISH[2] - f.width, pyRound((FISH[1] + FISH[3]) / 2 - f.height / 2));
+}
+
+// which source frame shows at gif time tic, so the source loops a whole number of times per gif loop
+const pick = (s, tic) => s.av[Math.min(s.av.length - 1, bisectRight(s.ends, ((tic * s.last * s.cycles) / T.PERIOD) % s.last))];
 
 function bisectRight(a, x) {
   let lo = 0, hi = a.length;
@@ -188,19 +209,23 @@ function bisectRight(a, x) {
   return lo;
 }
 
-export async function render(name, blob, onProgress = () => {}) {
+export async function render(name, blob, fishBlob, onProgress = () => {}) {
   const a = await loadAssets();
-  const { av, delays } = await loadAvatar(blob);
+  const avs = await loadAvatar(blob);
+  const fish = fishBlob ? await loadFish(fishBlob) : null;
   const im = captionFrame(name, a);
-  const ends = [];
-  delays.reduce((s, d) => (ends.push(s + d), s + d), 0);
-  const last = ends[ends.length - 1];
-  const cycles = Math.max(1, pyRound(T.PERIOD / last)); // integer avatar loops per gif loop, so both wrap together
+  if (fish) fishOut(im, a.bgCol);
+  const { av } = avs;
   const W = av[0].width, H = av[0].height;
 
-  // one palette from the caption plus four avatar looks, like render.py
+  // one palette from the caption plus four avatar looks (and the fish), like render.py
   const sample = canvas(SIDE, SIDE), sx = ctx2d(sample);
   sx.drawImage(im, 0, 0);
+  if (fish) {
+    drawFish(sx, fish.av[0]);
+    const mid = fish.av[Math.floor(fish.av.length / 2)];
+    if (fish.av.length > 1) sx.drawImage(mid, 0, SIDE - mid.height);
+  }
   av.filter((_, i) => i % Math.max(1, Math.floor(av.length / 4)) === 0).slice(0, 4)
     .forEach((f, j) => sx.drawImage(f, 65 + 90 * (j % 2), 250 - 120 * Math.floor(j / 2)));
   const palette = quantize(sx.getImageData(0, 0, SIDE, SIDE).data, 256);
@@ -209,9 +234,9 @@ export async function render(name, blob, onProgress = () => {}) {
   const fr = canvas(SIDE, SIDE), fx = ctx2d(fr);
   for (let i = 0; i < N; i++) {
     const [cx, cy] = T.CENTRES[i];
-    const t = ((T.TIC[i] * last * cycles) / T.PERIOD) % last;
-    const f = av[Math.min(av.length - 1, bisectRight(ends, t))];
+    const f = pick(avs, T.TIC[i]);
     fx.drawImage(im, 0, 0);
+    if (fish) drawFish(fx, pick(fish, T.TIC[i]));
     for (const yy of [cy - SIDE, cy, cy + SIDE]) {
       fx.drawImage(f, cx - Math.floor(W / 2), yy - Math.floor(H / 2));
     }
@@ -224,6 +249,25 @@ export async function render(name, blob, onProgress = () => {}) {
   gif.finish();
   onProgress(1);
   return new Blob([gif.bytes()], { type: 'image/gif' });
+}
+
+// live preview: one still frame (frame 0 of the gif), redrawn as you type or pick files
+const seqCache = new WeakMap();
+function cached(blob, load) {
+  let p = seqCache.get(blob);
+  if (!p) { p = load(blob); seqCache.set(blob, p); p.catch(() => seqCache.delete(blob)); }
+  return p;
+}
+export async function preview(target, name, blob, fishBlob) {
+  const a = await loadAssets();
+  const [avs, fish] = await Promise.all([cached(blob, loadAvatar), fishBlob ? cached(fishBlob, loadFish) : null]);
+  const im = captionFrame(name, a);
+  const x = ctx2d(target);
+  x.drawImage(im, 0, 0);
+  if (fish) { fishOut(target, a.bgCol); drawFish(x, fish.av[0]); }
+  const f = pick(avs, T.TIC[0]);
+  const [cx, cy] = T.CENTRES[0];
+  for (const yy of [cy - SIDE, cy, cy + SIDE]) x.drawImage(f, cx - Math.floor(f.width / 2), yy - Math.floor(f.height / 2));
 }
 
 // url input: the browser fetches it directly, so a site without CORS headers can't be read
