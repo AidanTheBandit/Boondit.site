@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro';
   <main class="page pass">
     <div class="pass-col">
       <header class="pass-head">
-        <h1>pass the <b>___</b> down</h1>
+        <h1>pass the <b>___</b> <span id="pass-dir-word">down</span></h1>
       </header>
 
       <div class="stage" id="pass-stage">
@@ -34,6 +34,11 @@ import Base from '../layouts/Base.astro';
             <input id="pass-fish" type="file" accept="image/png,image/jpeg,image/gif,image/webp" /></span>
         </label>
         <div class="f-act">
+          <fieldset class="dir" id="pass-dir">
+            <legend class="sr">pass it</legend>
+            <label><input type="radio" name="pass-dir" value="down" checked /><span>down</span></label>
+            <label><input type="radio" name="pass-dir" value="up" /><span>up</span></label>
+          </fieldset>
           <button class="go" id="pass-go" type="submit">make it</button>
           <a class="dl" id="pass-dl" href="/pass/example.gif" download="pass-the-advaith-down.gif">download</a>
         </div>
@@ -94,6 +99,16 @@ import Base from '../layouts/Base.astro';
     .dl { border-color: var(--purple); color: var(--purple); background: rgba(153, 92, 214, .08); }
     .dl:hover { background: var(--purple); color: #0a0a0a; }
     .dl[aria-disabled=true] { pointer-events: none; opacity: .35; }
+
+    /* down / up: two boxes in the input style, sitting with the buttons */
+    .dir { flex: none; display: flex; height: 40px; margin: 0; padding: 0; border: 1px solid var(--line); background: #0f0f0f; }
+    .dir .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .controls .dir label { position: relative; display: flex; color: var(--dim); letter-spacing: .08em; cursor: pointer; }
+    .controls .dir label + label { border-left: 1px solid var(--line); }
+    .dir input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .controls .dir span { display: flex; align-items: center; justify-content: center; width: 58px; height: 100%; color: inherit; }
+    .dir input:checked + span { color: var(--pink); background: rgba(255, 0, 128, .08); }
+    .dir input:focus-visible + span { outline: 1px solid var(--pink); outline-offset: -1px; }
 
     @media (max-width: 900px) {
       .pass-col { --stage: 100%; padding: 16px 12px 22px; }
@@ -187,6 +202,8 @@ import Base from '../layouts/Base.astro';
       const out = $<HTMLImageElement>('pass-out'), dl = $<HTMLAnchorElement>('pass-dl');
       const live = $<HTMLCanvasElement>('pass-live');
       const blank = 'png, jpg, gif, webp', tuna = 'the tuna';
+      const dirWord = $('pass-dir-word');
+      const dirNow = (): 'down' | 'up' => ((form.querySelector('input[name=pass-dir]:checked') as HTMLInputElement | null)?.value === 'up' ? 'up' : 'down');
       const say = (msg: string, err = false) => { status.textContent = msg; status.className = err ? 'status err' : 'status'; };
       const tooBig = (f?: File) => !!f && f.size > MAX_BYTES;
 
@@ -217,7 +234,7 @@ import Base from '../layouts/Base.astro';
         try {
           const [av, fish] = [await avatarNow(), fishNow()];
           if (my !== seq) return;
-          await preview(live, nameNow(), av, fish);
+          await preview(live, nameNow(), av, fish, dirNow());
           if (my !== seq) return;
           stage.classList.add('live');
           dl.setAttribute('aria-disabled', 'true');
@@ -239,11 +256,15 @@ import Base from '../layouts/Base.astro';
       });
       urlIn.addEventListener('input', () => { if (urlIn.value) { fileIn.value = ''; fname.textContent = blank; } });
       urlIn.addEventListener('change', refresh);
+      form.querySelectorAll('input[name=pass-dir]').forEach((r) => r.addEventListener('change', () => {
+        dirWord.textContent = dirNow();
+        refresh();
+      }));
 
       let lastUrl = '';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const name = nameNow(), file = fileIn.files?.[0], fish = fishNow();
+        const name = nameNow(), file = fileIn.files?.[0], fish = fishNow(), dir = dirNow();
         if (tooBig(file) || tooBig(fish || undefined)) return say('image is over 8 MB.', true);
         busy = true; seq++;
         go.disabled = true; stage.classList.add('busy'); rule.style.transform = 'scaleX(0)';
@@ -254,14 +275,14 @@ import Base from '../layouts/Base.astro';
           const gif = await render(name, src, fish, (p: number) => {
             rule.style.transform = `scaleX(${p})`;
             veil.textContent = `⠋ rendering ${Math.round(p * 100)}%`;
-          });
+          }, dir);
           if (lastUrl) URL.revokeObjectURL(lastUrl);
           lastUrl = URL.createObjectURL(gif);
-          out.src = lastUrl; out.alt = `pass the ${name} down`;
+          out.src = lastUrl; out.alt = `pass the ${name} ${dir}`;
           await out.decode().catch(() => {});
           stage.classList.remove('live');
           dl.href = lastUrl; dl.removeAttribute('aria-disabled');
-          dl.download = 'pass-the-' + (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x') + '-down.gif';
+          dl.download = 'pass-the-' + (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x') + '-' + dir + '.gif';
           say(`${Math.round(gif.size / 1024)} KB`);
         } catch (err: any) {
           say(readErr(err), true);
