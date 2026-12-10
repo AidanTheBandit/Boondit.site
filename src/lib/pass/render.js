@@ -91,12 +91,44 @@ function word(s) {
 
 const NAME_X = 108, LEFT = 160, RIGHT = 494, CENTER = 379.5;
 
-function captionFrame(name, a) {
+// pass it up: the template mirrored top to bottom (y -> SIDE - y), the way the
+// reference meme generator does it. The arrows flip; the fish and the caption
+// block move to their mirrored spots without flipping; the badge runs the same
+// track with y mirrored, so it climbs out the top and comes back from the bottom.
+const UP_SHIFT = 239; // caption ink y 99-160 lands on 338-399
+function upBg(a) {
+  if (a.up) return a.up;
+  const c = canvas(SIDE, SIDE), x = ctx2d(c);
+  x.fillStyle = a.bgCol;
+  x.fillRect(0, 0, SIDE, SIDE);
+  x.save();
+  x.translate(0, SIDE); x.scale(1, -1);
+  x.drawImage(a.bg, 0, 0, 255, SIDE, 0, 0, 255, SIDE); // the two arrows, x 0-252
+  x.restore();
+  const [x0, y0, x1, y1] = FISH.down;
+  x.drawImage(a.bg, x0, y0, x1 - x0, y1 - y0, x0, FISH.up[1], x1 - x0, y1 - y0);
+  // second caption line: "up" in the same ink and scale as the original "down" (x 333-396, baseline 161)
+  const probe = (s) => {
+    const c = canvas(1200, 400), cx = ctx2d(c);
+    cx.font = '224px PassLiberation'; cx.textBaseline = 'alphabetic'; cx.fillStyle = 'rgb(254,254,255)';
+    cx.fillText(s, 30, 275);
+    const box = alphaBox(c);
+    return { c: crop(c, box), base: 275 - box[1] };
+  };
+  const k = 64 / probe('down').c.width;
+  const up = probe('up');
+  const w = Math.max(1, pyRound(up.c.width * k)), h = Math.max(1, pyRound(up.c.height * k));
+  x.drawImage(resized(up.c, w, h), pyRound(365 - w / 2), 161 + UP_SHIFT - pyRound(up.base * k));
+  return (a.up = c);
+}
+
+function captionFrame(name, a, dir = 'down') {
+  const dy = dir === 'up' ? UP_SHIFT : 0;
   const im = canvas(SIDE, SIDE);
   const x = ctx2d(im);
-  x.drawImage(a.bg, 0, 0);
+  x.drawImage(dy ? upBg(a) : a.bg, 0, 0);
   x.fillStyle = a.col;
-  x.fillRect(255, 95, 479 - 255, 130 - 95);
+  x.fillRect(255, 95 + dy, 479 - 255, 130 - 95);
   const w = word(name);
   let nw = pyRound(109 * w.width / a.orig.width);
   let nh = pyRound(26 * w.height / a.orig.height);
@@ -107,8 +139,8 @@ function captionFrame(name, a) {
   let x0 = pyRound(Math.min(CENTER - total / 2, RIGHT - total));
   x0 = Math.max(LEFT, x0);
   const fx0 = Math.min(x0, 255), fx1 = Math.max(x0 + total + 2, 479);
-  x.fillRect(fx0, 95, fx1 - fx0, 131 - 95);
-  const ytop = 96 + pyRound((35 - 35 * s) / 2);
+  x.fillRect(fx0, 95 + dy, fx1 - fx0, 131 - 95);
+  const ytop = 96 + dy + pyRound((35 - 35 * s) / 2);
   x.drawImage(pre, x0, ytop);
   x.drawImage(resized(w, nw, nh), x0 + pyRound(NAME_X * s), ytop + pyRound(4 * s));
   return im;
@@ -189,16 +221,19 @@ async function loadSeq(blob, bw, bh) {
 const loadAvatar = (blob) => loadSeq(blob, BADGE, BADGE); // fit inside the original 178px badge
 
 // the fish: x 271-497, y 168-375 on a flat background, bleeding off the right edge
-const FISH = [258, 166, 498, 378];
-const loadFish = (blob) => loadSeq(blob, FISH[2] - FISH[0], FISH[3] - FISH[1]);
-function fishOut(im, col) {
-  const x = ctx2d(im);
+// (mirrored to y 120-332 when it passes up)
+const FISH = { down: [258, 166, 498, 378], up: [258, SIDE - 378, 498, SIDE - 166] };
+const loadFish = (blob) => loadSeq(blob, FISH.down[2] - FISH.down[0], FISH.down[3] - FISH.down[1]);
+function fishOut(im, col, dir = 'down') {
+  const x = ctx2d(im), F = FISH[dir];
   x.fillStyle = col;
-  x.fillRect(FISH[0], FISH[1], FISH[2] - FISH[0], FISH[3] - FISH[1]);
+  x.fillRect(F[0], F[1], F[2] - F[0], F[3] - F[1]);
 }
-function drawFish(x, f) {
-  x.drawImage(f, FISH[2] - f.width, pyRound((FISH[1] + FISH[3]) / 2 - f.height / 2));
+function drawFish(x, f, dir = 'down') {
+  const F = FISH[dir];
+  x.drawImage(f, F[2] - f.width, pyRound((F[1] + F[3]) / 2 - f.height / 2));
 }
+const centre = (i, dir) => { const [cx, cy] = T.CENTRES[i]; return [cx, dir === 'up' ? SIDE - cy : cy]; };
 
 // which source frame shows at gif time tic, so the source loops a whole number of times per gif loop
 const pick = (s, tic) => s.av[Math.min(s.av.length - 1, bisectRight(s.ends, ((tic * s.last * s.cycles) / T.PERIOD) % s.last))];
@@ -209,12 +244,12 @@ function bisectRight(a, x) {
   return lo;
 }
 
-export async function render(name, blob, fishBlob, onProgress = () => {}) {
+export async function render(name, blob, fishBlob, onProgress = () => {}, dir = 'down') {
   const a = await loadAssets();
   const avs = await loadAvatar(blob);
   const fish = fishBlob ? await loadFish(fishBlob) : null;
-  const im = captionFrame(name, a);
-  if (fish) fishOut(im, a.bgCol);
+  const im = captionFrame(name, a, dir);
+  if (fish) fishOut(im, a.bgCol, dir);
   const { av } = avs;
   const W = av[0].width, H = av[0].height;
 
@@ -222,7 +257,7 @@ export async function render(name, blob, fishBlob, onProgress = () => {}) {
   const sample = canvas(SIDE, SIDE), sx = ctx2d(sample);
   sx.drawImage(im, 0, 0);
   if (fish) {
-    drawFish(sx, fish.av[0]);
+    drawFish(sx, fish.av[0], dir);
     const mid = fish.av[Math.floor(fish.av.length / 2)];
     if (fish.av.length > 1) sx.drawImage(mid, 0, SIDE - mid.height);
   }
@@ -233,10 +268,10 @@ export async function render(name, blob, fishBlob, onProgress = () => {}) {
   const gif = GIFEncoder();
   const fr = canvas(SIDE, SIDE), fx = ctx2d(fr);
   for (let i = 0; i < N; i++) {
-    const [cx, cy] = T.CENTRES[i];
+    const [cx, cy] = centre(i, dir);
     const f = pick(avs, T.TIC[i]);
     fx.drawImage(im, 0, 0);
-    if (fish) drawFish(fx, pick(fish, T.TIC[i]));
+    if (fish) drawFish(fx, pick(fish, T.TIC[i]), dir);
     for (const yy of [cy - SIDE, cy, cy + SIDE]) {
       fx.drawImage(f, cx - Math.floor(W / 2), yy - Math.floor(H / 2));
     }
@@ -258,15 +293,15 @@ function cached(blob, load) {
   if (!p) { p = load(blob); seqCache.set(blob, p); p.catch(() => seqCache.delete(blob)); }
   return p;
 }
-export async function preview(target, name, blob, fishBlob) {
+export async function preview(target, name, blob, fishBlob, dir = 'down') {
   const a = await loadAssets();
   const [avs, fish] = await Promise.all([cached(blob, loadAvatar), fishBlob ? cached(fishBlob, loadFish) : null]);
-  const im = captionFrame(name, a);
+  const im = captionFrame(name, a, dir);
   const x = ctx2d(target);
   x.drawImage(im, 0, 0);
-  if (fish) { fishOut(target, a.bgCol); drawFish(x, fish.av[0]); }
+  if (fish) { fishOut(target, a.bgCol, dir); drawFish(x, fish.av[0], dir); }
   const f = pick(avs, T.TIC[0]);
-  const [cx, cy] = T.CENTRES[0];
+  const [cx, cy] = centre(0, dir);
   for (const yy of [cy - SIDE, cy, cy + SIDE]) x.drawImage(f, cx - Math.floor(f.width / 2), yy - Math.floor(f.height / 2));
 }
 
