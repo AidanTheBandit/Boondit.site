@@ -26,6 +26,28 @@ body {
 
 a { color: inherit; text-decoration: none; }
 
+/* screen only: dark ui chrome. color-scheme inside print changes the
+   page box and clips the resume pdf, so it stays out of print. */
+@media screen {
+  :root { color-scheme: dark; }
+}
+
+/* ── scrollbars: thin and dark, never a white rail ───────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3733 transparent;
+}
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #34312d;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 9px;
+}
+::-webkit-scrollbar-thumb:hover { background: #4b4742; background-clip: content-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
 button {
   font: inherit;
   color: inherit;
