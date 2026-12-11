@@ -1,6 +1,6 @@
 ---
 interface Props {
-  name: 'brand' | 'blog' | 'projects' | 'rabbit' | 'github' | 'coffee' | 'arrow-left' | 'arrow-right' | 'external' | 'resume' | 'x';
+  name: 'brand' | 'blog' | 'projects' | 'rabbit' | 'github' | 'coffee' | 'arrow-left' | 'arrow-right' | 'external' | 'resume' | 'download' | 'x';
   size?: number;
   class?: string;
 }
@@ -32,6 +32,7 @@ const icons: Record<Props['name'], string> = {
   resume: `<path d="M6 3.5h9L19 7.5v13H6z"/>
            <path d="M14.5 3.5v4.5H19"/>
            <path d="M9 12h8M9 15.5h8M9 18.5h4.5"/>`,
+  download: `<path d="M12 4v10.5"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 18.5h14"/>`,
   x: `<path d="M5 4.5l14 15"/><path d="M19 4.5l-14 15"/>`,
 };
 ---

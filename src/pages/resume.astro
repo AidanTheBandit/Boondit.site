@@ -15,33 +15,26 @@ const work = [
     when: 'Feb 2026 - present',
     points: [
       'Develop and maintain the R1 client and backend software',
-      'Cut battery drain and improved responsiveness across the R1 client',
+      'Cut idle battery drain in half: 12 hours on a charge to over 24 hours',
       'Shipped new features for the R1 pocket assistant, including Magic Recorder, which records, transcribes, identifies speakers and summarizes',
       'Build the Rabbit OS3 agent harness with the team',
       'Open OS3 up as a platform people can build on through the API and MCP',
     ],
   },
   {
-    role: 'Systems Admin',
-    org: 'BanditMC',
-    when: 'Jun 2020 - Nov 2022',
+    role: 'Server Hosting',
+    org: 'Independent',
+    when: '2020 - present',
     points: [
-      'Built a minigames system in Java',
-      'Scaled server deployments and wrote the load balancing system',
+      'Run the Linux servers behind my own projects: Docker, nginx, Cloudflare, automated deploys',
+      'Host Minecraft servers with custom plugins, whitelisting and scheduled backups',
+      'Self-host Jellyfin and Immich with encrypted offsite backups',
+      'Private Tailscale mesh across the home LAN, a NAS and a VPS',
     ],
   },
 ];
 
 const projects = [
-  {
-    name: 'Campra',
-    stack: 'Next.js, TypeScript, PostgreSQL',
-    when: '2025 - present',
-    points: [
-      'Platform connecting students across campuses nationwide',
-      'Piloted at Providence Day School, the first Campra deployment',
-    ],
-  },
   {
     name: 'Barkle',
     stack: 'TypeScript, Vue, PostgreSQL, Redis',
@@ -56,6 +49,7 @@ const projects = [
     name: 'Creations Store',
     stack: 'TypeScript, Astro, Tailwind CSS',
     when: '2026',
+    href: 'https://creations.boondit.com',
     points: [
       'Store for people to publish and install creations for the Rabbit R1',
       'Browse, upload and download R1 apps and plugins from one place',
@@ -88,15 +82,6 @@ const projects = [
       'Rabbit Raycast, a Doom-style raycasting engine on R1 hardware',
       'r1-walky, peer-to-peer voice over WebRTC',
       'r1-anywhere, remote control and API access for the device',
-    ],
-  },
-  {
-    name: 'bignicksmorningwood.com',
-    stack: 'React 18, Vite, Tailwind CSS, Framer Motion',
-    when: '2026',
-    points: [
-      'Ordering platform and landing page for a local firewood business',
-      'Mouse-tracking type and 60fps motion',
     ],
   },
   {
@@ -135,22 +120,28 @@ const skills = [
   <main class="page">
     <div class="logs wrap">
       <header class="rhead">
-        <h1>Aidan Shain<span>.</span></h1>
-        <p class="sub">software engineer</p>
-        <ul class="contact">
-          {contact.map((c) => (
-            <li>
-              <a
-                href={c.href}
-                target={c.href.startsWith('http') ? '_blank' : undefined}
-                rel={c.href.startsWith('http') ? 'noopener' : undefined}
-              >
-                {c.icon && <Icon name={c.icon} size={13} />}
-                {c.text}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div class="rhead-main">
+          <h1>Aidan Shain<span>.</span></h1>
+          <p class="sub">software engineer</p>
+          <ul class="contact">
+            {contact.map((c) => (
+              <li>
+                <a
+                  href={c.href}
+                  target={c.href.startsWith('http') ? '_blank' : undefined}
+                  rel={c.href.startsWith('http') ? 'noopener' : undefined}
+                >
+                  {c.icon && <Icon name={c.icon} size={13} />}
+                  {c.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <a class="dl" href="/aidan-shain-resume.pdf" download>
+          <Icon name="download" size={14} />
+          download pdf
+        </a>
       </header>
 
       <section class="rsec">
@@ -174,7 +165,13 @@ const skills = [
         <div class="col">
           {projects.map((p) => (
             <article class="proj">
-              <h3>{p.name}</h3>
+              <h3>
+                {p.href ? (
+                  <a href={p.href} target="_blank" rel="noopener">{p.name}</a>
+                ) : (
+                  p.name
+                )}
+              </h3>
               <span class="when">{p.when}</span>
               <span class="stack">{p.stack}</span>
               <ul>
@@ -203,7 +200,7 @@ const skills = [
         <h2>education</h2>
         <div class="col">
           <article class="job">
-            <h3>High School</h3>
+            <h3>K-12</h3>
             <span class="when">2014 - 2026</span>
             <span class="org">Providence Day School, Charlotte NC</span>
           </article>
@@ -216,9 +213,33 @@ const skills = [
     .wrap { max-width: 1040px; }
 
     .rhead {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
       padding: 46px 0 30px;
       border-bottom: 1px solid var(--line);
     }
+    .rhead-main { min-width: 0; }
+    .dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 9px 14px;
+      border: 1px solid var(--pink);
+      background: rgba(255, 0, 128, .09);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: background .2s, color .2s, transform .2s var(--ease);
+    }
+    .dl:hover { background: var(--pink); color: #0a0a0a; transform: translateY(-1px); }
+    .dl :global(.ui-ic) { color: var(--pink); transition: color .2s; }
+    .dl:hover :global(.ui-ic) { color: #0a0a0a; }
     .rhead h1 {
       font-size: clamp(36px, 6vw, 68px);
       line-height: .9;
@@ -294,6 +315,11 @@ const skills = [
       letter-spacing: -.014em;
     }
     .proj h3 { font-size: 15.5px; }
+    .proj h3 a {
+      border-bottom: 1px solid var(--faint);
+      transition: color .2s, border-color .2s;
+    }
+    .proj h3 a:hover { color: var(--pink); border-color: var(--pink); }
     .when {
       grid-column: 2;
       grid-row: 1 / span 2;
@@ -367,18 +393,39 @@ const skills = [
     }
 
     @media print {
-      :global(html), :global(body) { background: #fff; color: #111; overflow: visible; height: auto; }
-      :global(.sheet) { border: 0; margin: 0; height: auto; overflow: visible; }
-      :global(.strip), :global(.pfoot), :global(#rays), :global(.braille-rule), :global(#braille-bg) { display: none !important; }
-      :global(.logs) { background: none; overflow: visible; padding: 0; }
+      @page { size: letter; margin: 0.4in 0.5in; }
+      :global(html), :global(body) { background: #fff !important; color: #111 !important; overflow: visible !important; height: auto !important; font-size: 11px; }
+      :global(.sheet) { border: 0 !important; margin: 0 !important; height: auto !important; overflow: visible !important; }
+      :global(.strip), :global(.pfoot), :global(#rays), :global(.braille-rule), :global(#braille-bg), :global(.egg-glyph), .dl { display: none !important; }
+      :global(.logs) { background: none !important; overflow: visible !important; padding: 0 !important; }
+      .page { overflow: visible !important; height: auto !important; }
       .wrap { max-width: none; }
-      .rhead { padding-top: 0; }
+      .rhead { padding: 0 0 10px; gap: 0; }
+      .rhead h1 { font-size: 26px; color: #111; letter-spacing: -.04em; }
       .rhead h1 span { color: #111; }
-      .rhead h1, .job h3, .proj h3 { color: #111; }
-      .sub, .when, .org, .stack, .rsec h2, .contact, .contact :global(.ui-ic) { color: #555; }
-      .job li, .proj li, .skill dd { color: #222; }
-      .job li::before, .proj li::before { background: #111; }
-      .job, .proj, .rsec { break-inside: avoid; }
+      .sub { margin-top: 4px; font-size: 8.5px; color: #555; }
+      .contact { margin-top: 7px; gap: 3px 12px; font-size: 9px; color: #444; }
+      .contact a { border-bottom: 0; padding-bottom: 0; }
+      .contact :global(.ui-ic) { color: #666; }
+
+      .rsec { grid-template-columns: 78px minmax(0, 1fr); gap: 5px 18px; padding: 7px 0; break-inside: auto; }
+      .rsec h2 { font-size: 8px; color: #666; padding-top: 2px; letter-spacing: .14em; }
+      .job, .proj { break-inside: avoid; }
+      .job + .job, .proj + .proj { margin-top: 6px; padding-top: 6px; }
+      .job h3, .proj h3 { font-size: 11.5px; color: #111; }
+      .proj h3 { font-size: 11px; }
+      .proj h3 a { border-bottom: 0; }
+      .when { font-size: 8px; color: #555; padding-top: 2px; }
+      .org, .stack { font-size: 8px; color: #555; }
+      .job ul, .proj ul { margin-top: 3px; gap: 0; }
+      .proj ul { margin-top: 2px; }
+      .job li, .proj li { font-size: 9.2px; line-height: 1.3; color: #222; max-width: none; }
+      .proj li { font-size: 8.9px; }
+      .job li::before, .proj li::before { background: #111; width: 3.5px; height: 3.5px; top: .55em; }
+      .skills { gap: 3px; }
+      .skill { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+      .skill dt { font-size: 8px; color: #666; }
+      .skill dd { font-size: 9px; line-height: 1.4; color: #222; }
       :global(*) { -webkit-print-color-adjust: exact; }
     }
   </style>
