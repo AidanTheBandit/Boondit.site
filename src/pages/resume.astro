@@ -1,0 +1,385 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const contact = [
+  { text: 'x.com/boondit', href: 'https://x.com/boondit', icon: 'x' },
+  { text: 'github.com/AidanTheBandit', href: 'https://github.com/AidanTheBandit', icon: 'github' },
+  { text: 'linkedin.com/in/aidanpds', href: 'https://linkedin.com/in/aidanpds', icon: 'external' },
+];
+
+const work = [
+  {
+    role: 'Software Engineer',
+    org: 'Rabbit',
+    when: 'Feb 2026 - present',
+    points: [
+      'Develop and maintain the R1 client and backend software',
+      'Cut battery drain and improved responsiveness across the R1 client',
+      'Shipped new features for the R1 pocket assistant, including Magic Recorder, which records, transcribes, identifies speakers and summarizes',
+      'Build the Rabbit OS3 agent harness with the team',
+      'Open OS3 up as a platform people can build on through the API and MCP',
+    ],
+  },
+  {
+    role: 'Systems Admin',
+    org: 'BanditMC',
+    when: 'Jun 2020 - Nov 2022',
+    points: [
+      'Built a minigames system in Java',
+      'Scaled server deployments and wrote the load balancing system',
+    ],
+  },
+];
+
+const projects = [
+  {
+    name: 'Campra',
+    stack: 'Next.js, TypeScript, PostgreSQL',
+    when: '2025 - present',
+    points: [
+      'Platform connecting students across campuses nationwide',
+      'Piloted at Providence Day School, the first Campra deployment',
+    ],
+  },
+  {
+    name: 'Barkle',
+    stack: 'TypeScript, Vue, PostgreSQL, Redis',
+    when: '2020 - 2026',
+    points: [
+      'Full-stack social platform, forked from Misskey: Koa REST API, Vue frontend',
+      'Native-like mobile app with Capacitor, live streaming through the Mux API',
+      '500+ active members',
+    ],
+  },
+  {
+    name: 'Creations Store',
+    stack: 'TypeScript, Astro, Tailwind CSS',
+    when: '2026',
+    points: [
+      'Store for people to publish and install creations for the Rabbit R1',
+      'Browse, upload and download R1 apps and plugins from one place',
+    ],
+  },
+  {
+    name: 'Solace',
+    stack: 'iMessage, agent sandbox',
+    when: '2025',
+    points: [
+      'iMessage agent proof of concept that ran tasks inside a docked sandbox',
+      'Shown in a few showcases and demos, never released',
+    ],
+  },
+  {
+    name: 'GameNight',
+    stack: 'Node.js, discord.js v14, SQLite, OAuth',
+    when: '2026',
+    points: [
+      'Discord bot that schedules gaming events, with global Steam account linking',
+      'Join-to-create voice channels, cron-driven scheduling, RAWG game discovery',
+    ],
+  },
+  {
+    name: 'Rabbit R1 Dev Suite',
+    stack: 'JavaScript, TypeScript, Python, WebRTC',
+    when: '2025',
+    points: [
+      'r1-create, a JS/TS SDK for building R1 plugins',
+      'Rabbit Raycast, a Doom-style raycasting engine on R1 hardware',
+      'r1-walky, peer-to-peer voice over WebRTC',
+      'r1-anywhere, remote control and API access for the device',
+    ],
+  },
+  {
+    name: 'bignicksmorningwood.com',
+    stack: 'React 18, Vite, Tailwind CSS, Framer Motion',
+    when: '2026',
+    points: [
+      'Ordering platform and landing page for a local firewood business',
+      'Mouse-tracking type and 60fps motion',
+    ],
+  },
+  {
+    name: 'BanditMC',
+    stack: 'Spigot, Purpur, Bungeecord, Java, Maven',
+    when: '2019 - 2022',
+    points: [
+      'Minecraft server with minigames and a survival MMO, all custom plugins',
+      '80+ regular members, 9/10 in Ashswaggs "Ranking user SMPs"',
+    ],
+  },
+  {
+    name: 'Cronos SMP',
+    stack: 'Spigot, Java, Maven',
+    when: '2021 - 2022',
+    points: [
+      'Server plugin built for kids stuck at home during covid',
+      '800+ member Discord community',
+    ],
+  },
+];
+
+const skills = [
+  { label: 'languages', value: 'Java, JavaScript, TypeScript, Python, SQL (PostgreSQL), HTML/CSS' },
+  { label: 'frameworks', value: 'Vue, React, Node.js, Next.js, Astro, Tailwind CSS, Capacitor, discord.js' },
+  { label: 'tools', value: 'Git, Redis, SQLite, Maven, Vite, Cursor, Claude Code' },
+  { label: 'systems', value: 'WebRTC, OAuth, REST APIs, MCP, Framer Motion, Mux API, RAWG API' },
+];
+---
+
+<Base
+  title="Resume — Aidan Shain"
+  desc="Aidan Shain, software engineer. Resume."
+  path="/resume/"
+>
+  <main class="page">
+    <div class="logs wrap">
+      <header class="rhead">
+        <h1>Aidan Shain<span>.</span></h1>
+        <p class="sub">software engineer</p>
+        <ul class="contact">
+          {contact.map((c) => (
+            <li>
+              <a
+                href={c.href}
+                target={c.href.startsWith('http') ? '_blank' : undefined}
+                rel={c.href.startsWith('http') ? 'noopener' : undefined}
+              >
+                {c.icon && <Icon name={c.icon} size={13} />}
+                {c.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </header>
+
+      <section class="rsec">
+        <h2>experience</h2>
+        <div class="col">
+          {work.map((j) => (
+            <article class="job">
+              <h3>{j.role}</h3>
+              <span class="when">{j.when}</span>
+              <span class="org">{j.org}</span>
+              <ul>
+                {j.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="rsec">
+        <h2>projects</h2>
+        <div class="col">
+          {projects.map((p) => (
+            <article class="proj">
+              <h3>{p.name}</h3>
+              <span class="when">{p.when}</span>
+              <span class="stack">{p.stack}</span>
+              <ul>
+                {p.points.map((x) => <li>{x}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="rsec">
+        <h2>skills</h2>
+        <div class="col">
+          <dl class="skills">
+            {skills.map((s) => (
+              <div class="skill">
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section class="rsec last">
+        <h2>education</h2>
+        <div class="col">
+          <article class="job">
+            <h3>High School</h3>
+            <span class="when">2014 - 2026</span>
+            <span class="org">Providence Day School, Charlotte NC</span>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <style>
+    .wrap { max-width: 1040px; }
+
+    .rhead {
+      padding: 46px 0 30px;
+      border-bottom: 1px solid var(--line);
+    }
+    .rhead h1 {
+      font-size: clamp(36px, 6vw, 68px);
+      line-height: .9;
+      letter-spacing: -.055em;
+      font-weight: 800;
+    }
+    .rhead h1 span { color: var(--pink); }
+    .sub {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      margin-top: 22px;
+      list-style: none;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      letter-spacing: .02em;
+      color: var(--dim);
+    }
+    .contact a {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-bottom: 1px solid var(--faint);
+      padding-bottom: 2px;
+      transition: color .2s, border-color .2s;
+    }
+    .contact a:hover { color: var(--ink); border-color: var(--pink); }
+    .contact :global(.ui-ic) { color: var(--dim); }
+
+    .rsec {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 12px 32px;
+      padding: 30px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .rsec.last { border-bottom: 0; }
+    .rsec h2 {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 400;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--dim);
+      padding-top: 4px;
+    }
+
+    .job, .proj {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 18px;
+    }
+    .job + .job, .proj + .proj {
+      border-top: 1px solid var(--line);
+      margin-top: 20px;
+      padding-top: 20px;
+    }
+    .job h3, .proj h3 {
+      font-size: 16.5px;
+      font-weight: 650;
+      letter-spacing: -.014em;
+    }
+    .proj h3 { font-size: 15.5px; }
+    .when {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: start;
+      justify-self: end;
+      padding-top: 3px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+    .org, .stack {
+      grid-column: 1;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: .05em;
+      color: var(--dim);
+    }
+    .org { text-transform: uppercase; letter-spacing: .1em; }
+
+    .job ul, .proj ul {
+      grid-column: 1 / -1;
+      margin: 11px 0 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+    }
+    .proj ul { margin-top: 8px; gap: 4px; }
+    .job li, .proj li {
+      position: relative;
+      padding-left: 15px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #c3bfb7;
+      max-width: 78ch;
+    }
+    .proj li { font-size: 13.5px; }
+    .job li::before, .proj li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .64em;
+      width: 5px;
+      height: 5px;
+      background: var(--pink);
+    }
+
+    .skills { display: grid; gap: 10px; }
+    .skill {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 16px;
+      align-items: baseline;
+    }
+    .skill dt {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .skill dd { font-size: 13.5px; line-height: 1.6; color: #c3bfb7; }
+
+    @media (max-width: 900px) {
+      .rhead { padding-top: 30px; }
+      .rsec { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px 0; }
+      .rsec h2 { position: static; }
+      .skill { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    }
+
+    @media print {
+      :global(html), :global(body) { background: #fff; color: #111; overflow: visible; height: auto; }
+      :global(.sheet) { border: 0; margin: 0; height: auto; overflow: visible; }
+      :global(.strip), :global(.pfoot), :global(#rays), :global(.braille-rule), :global(#braille-bg) { display: none !important; }
+      :global(.logs) { background: none; overflow: visible; padding: 0; }
+      .wrap { max-width: none; }
+      .rhead { padding-top: 0; }
+      .rhead h1 span { color: #111; }
+      .rhead h1, .job h3, .proj h3 { color: #111; }
+      .sub, .when, .org, .stack, .rsec h2, .contact, .contact :global(.ui-ic) { color: #555; }
+      .job li, .proj li, .skill dd { color: #222; }
+      .job li::before, .proj li::before { background: #111; }
+      .job, .proj, .rsec { break-inside: avoid; }
+      :global(*) { -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</Base>
